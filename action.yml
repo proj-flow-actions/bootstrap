@@ -2,18 +2,22 @@ name: Python + Project Flow bootstrap
 description: Sets up Flow for current checkout.
 author: Marcin Zdun
 
+branding:
+  icon: package
+  color: blue
+
 inputs:
   python-version:
     description: "Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset."
 
   cache-prefix:
     description: How to prefix the virtual environment cache
-    required: true
+    default: flow-venv
 
   checkout:
     description: >
       Whether to checkout the code
-    default: false
+    default: "false"
 
   submodules:
     description: >
@@ -23,31 +27,45 @@ inputs:
 
       When the `ssh-key` input is not provided, SSH URLs beginning with `git@github.com:` are
       converted to HTTPS.
-    default: false
+    default: "false"
+
+outputs:
+  python-version:
+    description: The installed Python or PyPy version.
+    value: ${{ steps.python.outputs.python-version }}
+
+  python-path:
+    description: The absolute path to the Python or PyPy executable.
+    value: ${{ steps.python.outputs.python-path }}
+
+  cache-hit:
+    description: Whether the virtual environment was restored from an exact cache key match.
+    value: ${{ steps.cache.outputs.cache-hit }}
 
 runs:
   using: composite
   steps:
     - name: Checkout
-      uses: actions/checkout@v5
+      uses: actions/checkout@v7
       if: ${{ fromJson(inputs.checkout) }}
       with:
         submodules: ${{ inputs.submodules }}
 
     - name: Python ${{ inputs.python-version }}
-      uses: actions/setup-python@v6
+      id: python
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
 
     - name: Virtual env cache
-      uses: actions/cache@v5
+      id: cache
+      uses: actions/cache@v6
       with:
         path: .venv
-        key: ${{ inputs.cache-prefix }}-${{ hashFiles('.flow/flow.py') }}
+        key: ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.flow/flow.py') }}
         restore-keys: |
-          ${{ inputs.cache-prefix }}-
+          ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-
 
     - name: Install dependencies
       shell: bash
-      run: |
-        python ./.flow/flow.py bootstrap
+      run: python ./.flow/flow.py bootstrap
