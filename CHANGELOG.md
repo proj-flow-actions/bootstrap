@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/proj-flow-actions/bootstrap/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** track lukka/get-cmake@latest ([faba636](https://github.com/proj-flow-actions/bootstrap/commit/faba6366d987888546196beae4f0b1d257772bd1))
+
 ## [1.2.0](https://github.com/proj-flow-actions/bootstrap/compare/v1.1.0...v1.2.0) (2026-12-19)
 
 
