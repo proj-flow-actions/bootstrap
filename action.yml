@@ -10,6 +10,9 @@ inputs:
   python-version:
     description: "Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset."
 
+  cmake-version:
+    description: "Version range or exact version of CMake to use, using SemVer's version range syntax. Leaves the container's CMake if unset."
+
   cache-prefix:
     description: How to prefix the virtual environment cache
     default: flow-venv
@@ -38,6 +41,10 @@ outputs:
     description: The absolute path to the Python or PyPy executable.
     value: ${{ steps.python.outputs.python-path }}
 
+  cmake-path:
+    description: The path to the installed CMake executable; empty if `cmake-version` was not set.
+    value: ${{ steps.cmake.outputs.cmake-path }}
+
   cache-hit:
     description: Whether the virtual environment was restored from an exact cache key match.
     value: ${{ steps.cache.outputs.cache-hit }}
@@ -56,6 +63,13 @@ runs:
       uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
+
+    - name: CMake ${{ inputs.cmake-version }}
+      id: cmake
+      if: ${{ inputs.cmake-version != '' }}
+      uses: lukka/get-cmake@v4.5.1
+      with:
+        cmakeVersion: ${{ inputs.cmake-version }}
 
     - name: Virtual env cache
       id: cache
