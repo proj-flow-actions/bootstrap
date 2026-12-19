@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/proj-flow-actions/bootstrap/compare/v1.1.0...v1.2.0) (2026-12-19)
+
+
+### Features
+
+* expand &lt;PYTHON&gt; and &lt;CMAKE&gt; in cache-prefix ([baaf1ec](https://github.com/proj-flow-actions/bootstrap/commit/baaf1ec5335915cffae7b0124a4e0a9c28a0af10))
+
 ## [1.1.0](https://github.com/proj-flow-actions/bootstrap/compare/v1.0.0...v1.1.0) (2026-12-19)
 
 
