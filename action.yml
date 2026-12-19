@@ -74,7 +74,7 @@ runs:
     - name: CMake ${{ inputs.cmake-version }}
       id: cmake
       if: ${{ inputs.cmake-version != '' }}
-      uses: lukka/get-cmake@v4.5.1
+      uses: lukka/get-cmake@latest
       with:
         cmakeVersion: ${{ inputs.cmake-version }}
 
