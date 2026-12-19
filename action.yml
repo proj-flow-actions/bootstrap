@@ -14,7 +14,10 @@ inputs:
     description: "Version range or exact version of CMake to use, using SemVer's version range syntax. Leaves the container's CMake if unset."
 
   cache-prefix:
-    description: How to prefix the virtual environment cache
+    description: >
+      How to prefix the virtual environment cache. `<PYTHON>` and `<CMAKE>` are
+      replaced with the major.minor.patch versions of the installed Python and
+      CMake (the one from `cmake-version`, or the container's).
     default: flow-venv
 
   checkout:
@@ -45,6 +48,10 @@ outputs:
     description: The path to the installed CMake executable; empty if `cmake-version` was not set.
     value: ${{ steps.cmake.outputs.cmake-path }}
 
+  cache-prefix:
+    description: The cache prefix after `<PYTHON>` and `<CMAKE>` were replaced.
+    value: ${{ steps.prefix.outputs.value }}
+
   cache-hit:
     description: Whether the virtual environment was restored from an exact cache key match.
     value: ${{ steps.cache.outputs.cache-hit }}
@@ -71,14 +78,36 @@ runs:
       with:
         cmakeVersion: ${{ inputs.cmake-version }}
 
+    - name: Cache prefix
+      id: prefix
+      shell: bash
+      env:
+        PREFIX: ${{ inputs.cache-prefix }}
+        PYTHON: ${{ steps.python.outputs.python-path }}
+      run: |
+        if [[ "$PREFIX" == *"<PYTHON>"* ]]; then
+          version=$("$PYTHON" -c 'import sys; print("%d.%d.%d" % sys.version_info[:3])')
+          PREFIX="${PREFIX//<PYTHON>/$version}"
+        fi
+        if [[ "$PREFIX" == *"<CMAKE>"* ]]; then
+          version=$(cmake --version 2> /dev/null | sed -nE '1s/^[^0-9]*([0-9]+\.[0-9]+\.[0-9]+).*$/\1/p')
+          if [[ -z "$version" ]]; then
+            echo "::error::cache-prefix uses <CMAKE>, but there is no CMake to take the version from"
+            exit 1
+          fi
+          PREFIX="${PREFIX//<CMAKE>/$version}"
+        fi
+        echo "Cache prefix: $PREFIX"
+        echo "value=$PREFIX" >> "$GITHUB_OUTPUT"
+
     - name: Virtual env cache
       id: cache
       uses: actions/cache@v6
       with:
         path: .venv
-        key: ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.flow/flow.py') }}
+        key: ${{ steps.prefix.outputs.value }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.flow/flow.py') }}
         restore-keys: |
-          ${{ inputs.cache-prefix }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-
+          ${{ steps.prefix.outputs.value }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.python.outputs.python-version }}-
 
     - name: Install dependencies
       shell: bash
