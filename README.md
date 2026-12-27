@@ -53,13 +53,14 @@ steps:
 The `.venv` directory is cached under the key
 
 ```text
-<cache-prefix>-<runner OS>-<runner arch>-py<Python version>-<hash of .flow/flow.py>
+<cache-prefix>-<runner OS>-<runner arch>-py<Python version>-<hash of the requirements>
 ```
 
 so environments are never shared between operating systems, architectures
-or Python versions. When `.flow/flow.py` changes, the newest cache with the
-same prefix, OS, architecture and Python version is restored and the
-bootstrap step brings it up to date.
+or Python versions. The last part is a common hash of `.flow/flow.py` and, if
+the project has one, `.flow/requirements.txt`. When either of them changes, the
+newest cache with the same prefix, OS, architecture and Python version is
+restored and the bootstrap step brings it up to date.
 
 ## Versioning
 
