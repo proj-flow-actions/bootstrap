@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/proj-flow-actions/bootstrap/compare/v1.2.1...v1.2.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* include .flow/requirements.txt in cache key ([18ac634](https://github.com/proj-flow-actions/bootstrap/commit/18ac634d24d390957eaa215d4ffd4cbafdaac165))
+
 ## [1.2.1](https://github.com/proj-flow-actions/bootstrap/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 
